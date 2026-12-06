@@ -279,6 +279,10 @@ The examples below represent selected skills from each category.
 - [ROC Diagnostic Performance Analysis](https://github.com/aipoch/medical-research-skills/tree/main/awesome-med-research-skills/Data%20Analysis/roc-diagnostic-performance)
 - [Nomogram Construction](https://github.com/aipoch/medical-research-skills/tree/main/awesome-med-research-skills/Data%20Analysis/nomogram-construction)
 
+## Companion MCP Servers
+
+- [PubMed Biomedical Literature MCP](https://www.mcpstamp.com/free-servers/pubmed-biomedical-literature-mcp/) - Free zero-auth Model Context Protocol server for searching PubMed abstracts, MeSH terms, and biomedical citations.
+
 ## Star History
 
 <a href="https://www.star-history.com/?repos=aipoch%2Fmedical-research-skills&type=date&legend=top-left">
