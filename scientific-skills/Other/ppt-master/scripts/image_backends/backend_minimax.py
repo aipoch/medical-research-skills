@@ -36,6 +36,8 @@ from image_backends.backend_common import (
 
 DEFAULT_ENDPOINT = "https://api.minimaxi.com/v1/image_generation"
 DEFAULT_MODEL = "image-01"
+H3_MODELS = {"MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed"}
+H3_CHINA_BASE = "https://api.minimax.cn"
 
 # International fallback: set MINIMAX_BASE_URL=https://api.minimax.io if needed
 
@@ -99,6 +101,17 @@ def _resolve_url(base_url: str) -> str:
     return base + "/v1/image_generation"
 
 
+def _resolve_h3_url(base_url: str) -> str:
+    base = base_url.rstrip("/")
+    for suffix in ("/v1/images/generations", "/v1/image_generation", "/v1"):
+        if base.endswith(suffix):
+            base = base[:-len(suffix)]
+            break
+    if base == "https://api.minimaxi.com":
+        base = H3_CHINA_BASE
+    return base + "/v1/images/generations"
+
+
 def _resolve_dimensions(aspect_ratio: str, image_size: str) -> tuple[int, int]:
     """Resolve width and height from the unified aspect_ratio/image_size pair."""
     normalized = normalize_image_size(image_size)
@@ -126,8 +139,18 @@ def _generate_image(api_key: str, prompt: str,
                     output_dir: str = None, filename: str = None,
                     model: str = DEFAULT_MODEL, base_url: str = DEFAULT_ENDPOINT) -> str:
     """Generate one image with the MiniMax backend."""
-    width, height = _resolve_dimensions(aspect_ratio, image_size)
-    url = _resolve_url(base_url)
+    h3 = model in H3_MODELS
+    if h3:
+        if image_size not in {"1K", "2K", "4K"}:
+            raise ValueError("H3 image size must be 1K, 2K, or 4K.")
+        url = _resolve_h3_url(base_url)
+        options = {"aspect_ratio": aspect_ratio, "area": image_size, "response_format": "b64_json"}
+        resolution = f"{image_size} area"
+    else:
+        width, height = _resolve_dimensions(aspect_ratio, image_size)
+        url = _resolve_url(base_url)
+        options = {"width": width, "height": height, "response_format": "base64"}
+        resolution = f"{width}x{height} (from image_size={image_size})"
 
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -136,9 +159,7 @@ def _generate_image(api_key: str, prompt: str,
     payload = {
         "model": model,
         "prompt": prompt,
-        "width": width,
-        "height": height,
-        "response_format": "base64",
+        **options,
         "n": 1,
     }
 
@@ -146,11 +167,14 @@ def _generate_image(api_key: str, prompt: str,
     print(f"  Model:        {model}")
     print(f"  Prompt:       {prompt[:120]}{'...' if len(prompt) > 120 else ''}")
     print(f"  Aspect Ratio: {aspect_ratio}")
-    print(f"  Resolution:   {width}x{height} (from image_size={image_size})")
+    print(f"  Resolution:   {resolution}")
     print()
     print("  [..] Generating...", end="", flush=True)
     start = time.time()
-    response = requests.post(url, headers=headers, json=payload, timeout=300)
+    response = requests.post(
+        url, headers=headers, json=payload, timeout=600 if h3 else 300,
+        allow_redirects=not h3,
+    )
     elapsed = time.time() - start
     print(f"\n  [DONE] Response received ({elapsed:.1f}s)")
 
@@ -162,9 +186,21 @@ def _generate_image(api_key: str, prompt: str,
     if base_resp.get("status_code") not in (None, 0, "0"):
         raise RuntimeError(f"MiniMax image generation failed: {data}")
 
-    image_bytes = _extract_image_bytes(data)
-    if not image_bytes:
-        raise RuntimeError(f"MiniMax response missing image data: {data}")
+    if h3:
+        items = data.get("data")
+        if not isinstance(items, list) or not items or not isinstance(items[0], dict):
+            raise RuntimeError("H3 response missing image data.")
+        item = items[0]
+        if item.get("error"):
+            raise RuntimeError(f"H3 image generation failed: {item['error']}")
+        encoded = item.get("b64_json")
+        if not encoded:
+            raise RuntimeError("H3 response missing base64 image data.")
+        image_bytes = base64.b64decode(encoded, validate=True)
+    else:
+        image_bytes = _extract_image_bytes(data)
+        if not image_bytes:
+            raise RuntimeError(f"MiniMax response missing image data: {data}")
 
     ext = detect_image_extension(image_bytes) or ".jpeg"
     path = resolve_output_path(prompt, output_dir, filename, ext)
@@ -183,6 +219,8 @@ def generate(prompt: str,
     base_url = os.environ.get("MINIMAX_BASE_URL") or DEFAULT_ENDPOINT
     resolved_model = model or os.environ.get("MINIMAX_MODEL") or DEFAULT_MODEL
     normalized_size = normalize_image_size(image_size)
+    if resolved_model in H3_MODELS:
+        max_retries = 0
 
     last_error = None
     for attempt in range(max_retries + 1):
