@@ -1,12 +1,13 @@
 # Medical Research Agent Skills
 
 [![License](https://img.shields.io/badge/License-MIT-ff6b6b?style=for-the-badge)](./LICENSE)
-![Skills Count](https://img.shields.io/badge/Skills-500%2B-4dabf7?style=for-the-badge)
 [![Follow on X](https://img.shields.io/badge/Follow%20on%20X-%40aipoch__ai-212529?style=for-the-badge&logo=x&logoColor=white)](https://x.com/aipoch_ai)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-AIPOCH-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/company/pochai)
 [![YouTube](https://img.shields.io/badge/YouTube-%40AIPOCH__AI-ff0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@AIPOCH_AI)
 
-A curated library of 550+ medical research agent skills created by [AIPOCH](https://www.aipoch.com), designed to work with **Claude Code, Codex**, and other `SKILL.md`-compatible agent platforms. It supports the research workflow across four core areas: Evidence Insights, Protocol Design, Data Analysis, and Academic Writing. Built exclusively for medical and biomedical researchers.
+[AIPOCH](https://aipoch.com/) maintains this library of medical research agent skills for **Claude Code, Codex**, and other `SKILL.md`-compatible agent platforms. It supports the research workflow across four core areas: Evidence Insights, Protocol Design, Data Analysis, and Academic Writing. Built exclusively for medical and biomedical researchers.
+
+[Browse the AIPOCH skills catalog](https://aipoch.com/agent-skills/list) to find skills by research task.
 
 [**AIPOCH Open-Science**](https://github.com/aipoch/open-science), AIPOCH's open-source AI research workbench, includes a selection of the skills from this library for use within its research workspace.
 
