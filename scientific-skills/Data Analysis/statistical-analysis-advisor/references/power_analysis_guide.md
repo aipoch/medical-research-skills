@@ -192,9 +192,9 @@ def power_chi_square(effect_size, n, df=1, alpha=0.05):
 
 | Effect Size | Power = 0.80 | Power = 0.90 |
 |-------------|--------------|--------------|
-| Small (f=0.1) | 109/group | 145/group |
-| Medium (f=0.25) | 18/group | 24/group |
-| Large (f=0.4) | 8/group | 10/group |
+| Small (f=0.1) | 323/group | 423/group |
+| Medium (f=0.25) | 53/group | 69/group |
+| Large (f=0.4) | 22/group | 28/group |
 
 ### 4.3 Accounting for Attrition
 

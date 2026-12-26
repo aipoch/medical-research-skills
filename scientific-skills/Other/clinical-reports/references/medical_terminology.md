@@ -131,10 +131,10 @@
 - 70000-79999: Radiology
 - 80000-89999: Pathology and Laboratory
 - 90000-99999: Medicine
-- 99000-99607: Evaluation and Management (E/M)
+- 99202-99499: Evaluation and Management (E/M)
 
 **E/M Codes (commonly used):**
-- **99201-99215**: Office visits (new and established)
+- **99202-99215**: Office visits (new and established)
 - **99221-99239**: Hospital inpatient services
 - **99281-99285**: Emergency department visits
 - **99291-99292**: Critical care

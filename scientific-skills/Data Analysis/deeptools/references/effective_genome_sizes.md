@@ -97,7 +97,7 @@ deepTools also accepts the following shorthand values in certain contexts:
 
 - `mm` or `GRCm38`: 2652783500
 - `dm` or `dm6`: 142573017
-- `ce` or `ce10`: 100286401
+- `ce` or `ce10`: 100258171
 
 Please consult the documentation for your specific deepTools version to confirm supported abbreviations.
 
